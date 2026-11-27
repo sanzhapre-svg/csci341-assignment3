@@ -17,22 +17,22 @@ def attempt(label, fn):
         tr.rollback(); conn.close()
 
 
-def self_review(c):  # reviewer 10 co-authored paper 7 -> review must be rejected
+def self_review(c):
     c.execute(text("INSERT INTO review (paper_id,reviewer_id,overall_score,recommendation,comments_for_authors,review_submission_date)"
                    " VALUES (7,10,4,'accept','self','2026-11-01')"))
     check_no_self_review(c, 7)
 
 
-def add_author_who_reviewed(c):  # changing authors of paper 1: reviewer 2 already reviewed it
+def add_author_who_reviewed(c):
     c.execute(text("INSERT INTO paper_author (paper_id,author_id,author_position,is_corresponding) VALUES (1,2,3,FALSE)"))
     check_no_self_review(c, 1)
 
 
-def session_wrong_status(c):  # paper 7 is 'under review' -> cannot be scheduled
+def session_wrong_status(c):
     c.execute(text("UPDATE paper SET session_id = 1 WHERE paper_id = 7")); check_session_assignment(c, 7)
 
 
-def session_other_conf(c):  # paper 5 (ECML) into session 1 (ICDS)
+def session_other_conf(c):
     c.execute(text("UPDATE paper SET session_id = 1 WHERE paper_id = 5")); check_session_assignment(c, 5)
 
 

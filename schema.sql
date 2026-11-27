@@ -1,4 +1,4 @@
--- CSCI 341 Assignment 3 - PostgreSQL schema (repeatable: drops and recreates everything)
+-- CSCI 341 Assignment 3 - PostgreSQL schema 
 DROP VIEW IF EXISTS accepted_paper_schedule;
 DROP TABLE IF EXISTS review, paper_version, paper_keyword, paper_author, paper,
   conference_session, track, conference_reviewer, conference_host, conference,

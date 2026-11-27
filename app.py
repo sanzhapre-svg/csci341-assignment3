@@ -1,4 +1,4 @@
-"""Part 3 - FastAPI web application. Interactive admin UI: open /docs (Swagger UI).
+"""Part 3 - FastAPI web application. Interactive admin UI: open /docs.
 Run: uvicorn app:app --host 0.0.0.0 --port 8000      (env DATABASE_URL = PostgreSQL URL)"""
 from contextlib import asynccontextmanager
 from datetime import date, datetime, time
@@ -18,7 +18,7 @@ engine = db.get_engine()
 
 @asynccontextmanager
 async def lifespan(_):
-    if not inspect(engine).has_table("app_user"):      # first start on an empty database
+    if not inspect(engine).has_table("app_user"):
         db.reset(engine)
     yield
 
@@ -55,7 +55,6 @@ def one(conn, sql, **p):
     return dict(r)
 
 
-# ------------------------------------------------------------------ read-only supporting data
 @app.get("/conferences", tags=["lookup"])
 def conferences():
     return tx(lambda c: rows(c, "SELECT * FROM conference ORDER BY conference_id"))
@@ -73,7 +72,6 @@ def pool(cid: int):
                                 "ORDER BY u.user_id", c=cid))
 
 
-# ------------------------------------------------------------------ users (+ author / reviewer profiles)
 class AuthorIn(BaseModel):
     orcid: Optional[str] = None
     research_areas: List[str] = Field(min_length=1)
@@ -106,7 +104,7 @@ def save_profiles(c, uid, u: UserIn):
         c.execute(text("INSERT INTO author_research_area (author_id, area_label) VALUES (:i, :a)"),
                   [{"i": uid, "a": a} for a in dict.fromkeys(u.author.research_areas)])
     else:
-        c.execute(text("DELETE FROM author WHERE author_id = :i"), {"i": uid})   # blocked if it has papers
+        c.execute(text("DELETE FROM author WHERE author_id = :i"), {"i": uid})   
     if u.reviewer:
         c.execute(text("INSERT INTO reviewer (reviewer_id, years_experience) VALUES (:i, :y) "
                        "ON CONFLICT (reviewer_id) DO UPDATE SET years_experience = EXCLUDED.years_experience"),
@@ -167,13 +165,12 @@ def update_user(uid: int, u: UserIn):
 
 @app.delete("/users/{uid}", tags=["users"])
 def delete_user(uid: int):
-    def f(c):   # profiles cascade; users with papers/reviews/coordinator/chair roles are refused (RESTRICT)
+    def f(c):   
         one(c, "DELETE FROM app_user WHERE user_id = :i RETURNING user_id", i=uid)
         return {"deleted_user_id": uid}
     return tx(f)
 
 
-# ------------------------------------------------------------------ papers (+ authorship, keywords, versions)
 class AuthorshipIn(BaseModel):
     author_id: int
     author_position: int
@@ -214,7 +211,7 @@ def save_paper_children(c, pid, p: PaperIn):
                    "VALUES (:p, :n, :f, COALESCE(CAST(:u AS TIMESTAMP), CURRENT_TIMESTAMP), :note)"),
               [{"p": pid, "n": v.version_no, "f": v.file_location, "u": v.uploaded_at, "note": v.change_note}
                for v in p.versions])
-    validate_paper(c, pid)       # self-review check (authors changed) + session-assignment check
+    validate_paper(c, pid)       
 
 
 def paper_dict(c, pid):
@@ -265,13 +262,12 @@ def update_paper(pid: int, p: PaperIn):
 
 @app.delete("/papers/{pid}", tags=["papers"])
 def delete_paper(pid: int):
-    def f(c):   # versions, authorships, keywords and reviews are removed by ON DELETE CASCADE
+    def f(c):   
         one(c, "DELETE FROM paper WHERE paper_id = :p RETURNING paper_id", p=pid)
         return {"deleted_paper_id": pid}
     return tx(f)
 
 
-# ------------------------------------------------------------------ reviews
 class ReviewIn(BaseModel):
     paper_id: int
     reviewer_id: int
@@ -300,7 +296,7 @@ def create_review(r: ReviewIn):
                              "(:paper_id, :reviewer_id, :overall_score, :recommendation, :comments_for_authors, "
                              ":confidential_comments, :review_submission_date) RETURNING review_id"),
                         r.model_dump()).scalar()
-        check_no_self_review(c, r.paper_id)          # check 1: rolls back the INSERT if violated
+        check_no_self_review(c, r.paper_id)         
         return one(c, "SELECT * FROM review WHERE review_id = :r", r=rid)
     return tx(f)
 
@@ -326,7 +322,7 @@ def delete_review(rid: int):
     return tx(f)
 
 
-# ------------------------------------------------------------------ sessions
+
 class SessionIn(BaseModel):
     conference_id: int
     title: str
@@ -370,14 +366,14 @@ def update_session(sid: int, s: SessionIn):
         c.execute(text("UPDATE conference_session SET conference_id=:conference_id, title=:title, "
                        "session_date=:session_date, start_time=:start_time, end_time=:end_time, "
                        "room_label=:room_label, chair_id=:chair_id WHERE session_id=:sid"), {**s.model_dump(), "sid": sid})
-        validate_session_papers(c, sid)       # check 2 after a change of the session's conference
+        validate_session_papers(c, sid)
         return session_dict(c, sid)
     return tx(f)
 
 
 @app.delete("/sessions/{sid}", tags=["sessions"])
 def delete_session(sid: int):
-    def f(c):   # assigned papers are un-scheduled (paper.session_id ON DELETE SET NULL)
+    def f(c):
         one(c, "DELETE FROM conference_session WHERE session_id = :s RETURNING session_id", s=sid)
         return {"deleted_session_id": sid}
     return tx(f)

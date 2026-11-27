@@ -1,7 +1,8 @@
 # CSCI 341 – Assignment 3: Research Conference & Paper Review Management System
 
-## 1. Software versions (adjust to what you actually run)
-Python 3.12 · PostgreSQL 16 · SQLAlchemy 2.x · psycopg2-binary · FastAPI · Uvicorn (see `requirements.txt`).
+## 1. Software versions
+Python 3.14 · PostgreSQL 17 (local; `dump.sql` from 17.12) · SQLAlchemy 2.0.57 · psycopg2-binary 2.9.13 · FastAPI 0.162.0 ·
+Pydantic 2.14.3 · Uvicorn (see `requirements.txt`). Deployed on Render (web service + managed PostgreSQL).
 
 ## 2. Files
 | File | Purpose |

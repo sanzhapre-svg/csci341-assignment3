@@ -13,7 +13,7 @@ def sandbox(engine):
     try:
         yield conn
     finally:
-        trans.rollback()          # restores the seed data
+        trans.rollback()
         conn.close()
 
 
@@ -38,7 +38,6 @@ def run(conn, label, sql, params=None):
         print("rows affected:", res.rowcount)
 
 
-# ---------------------------------------------------------------- SQL statements
 Q31_SELECT = "SELECT user_id, given_name, surname, email, phone_number FROM app_user WHERE email = :email"
 Q31 = "UPDATE app_user SET phone_number = :phone WHERE email = :email"
 
@@ -59,7 +58,6 @@ WHERE status = 'withdrawn'
   AND paper_id IN (SELECT pa.paper_id FROM paper_author pa
                    JOIN app_user u ON u.user_id = pa.author_id
                    WHERE pa.is_corresponding AND u.email = :email)"""
-# paper_author, paper_keyword, paper_version and review rows disappear through ON DELETE CASCADE
 
 Q42_SELECT = """SELECT s.session_id, s.conference_id, c.city, s.title,
   (SELECT COUNT(*) FROM paper p WHERE p.session_id = s.session_id) AS papers
@@ -190,7 +188,7 @@ def main():
         run(c, "6.3", Q63)
         run(c, "6.4", Q64)
         run(c, "7", Q7)
-    with sandbox(engine) as c:                  # view (re)created inside a rolled-back transaction
+    with sandbox(engine) as c:
         print("\n[8 CREATE VIEW]\n" + (db.BASE / "view.sql").read_text())
         c.execute(text((db.BASE / "view.sql").read_text()))
         run(c, "8 query the view", Q8)

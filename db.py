@@ -12,7 +12,7 @@ TABLES = ["app_user", "author", "author_research_area", "reviewer", "reviewer_ex
 def get_engine():
     url = os.environ.get("DATABASE_URL",
                          "postgresql+psycopg2://postgres:postgres@localhost:5432/conference_db")
-    for old in ("postgres://", "postgresql://"):          # hosting providers use these prefixes
+    for old in ("postgres://", "postgresql://"):
         if url.startswith(old):
             url = "postgresql+psycopg2://" + url[len(old):]
     return create_engine(url, future=True, pool_pre_ping=True)
@@ -20,7 +20,7 @@ def get_engine():
 
 def _run_file(engine, name):
     sql = (BASE / name).read_text(encoding="utf-8")
-    raw = engine.raw_connection()                           # script with several statements
+    raw = engine.raw_connection()
     try:
         with raw.cursor() as cur:
             cur.execute(sql)

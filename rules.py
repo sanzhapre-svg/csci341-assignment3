@@ -27,7 +27,7 @@ def check_session_assignment(conn, paper_id):
         "FROM paper p JOIN track t ON t.track_id = p.track_id "
         "JOIN conference_session s ON s.session_id = p.session_id "
         "WHERE p.paper_id = :p"), {"p": paper_id}).first()
-    if row is None:                       # not assigned to a session -> nothing to check
+    if row is None:
         return
     if row.status != "accepted":
         raise RuleViolation(
