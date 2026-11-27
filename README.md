@@ -21,9 +21,8 @@ Pydantic 2.14.3 · Uvicorn (see `requirements.txt`). Deployed on Render (web ser
 createdb conference_db
 export DATABASE_URL="postgresql+psycopg2://USER:PASSWORD@localhost:5432/conference_db"
 pip install -r requirements.txt
-python db.py                      # creates schema + view and loads seed data (also RESTORES the initial dataset)
-pg_dump --no-owner conference_db > dump.sql     # plain SQL export for submission
-# alternative restore from the dump:  psql conference_db < dump.sql
+python db.py                      
+pg_dump --no-owner conference_db > dump.sql     
 ```
 ## 4. Running
 * Part 2: `python part2_queries.py` – recreates + seeds the DB (tasks 1–2), then runs tasks 3–8. Every

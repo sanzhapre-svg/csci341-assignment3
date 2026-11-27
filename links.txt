@@ -1,3 +1,4 @@
 Video (Google Drive): <PASTE LINK>
-Application URL:      <PASTE DEPLOYED URL>  (interactive UI at <URL>/docs)
+Application URL:      https://csci341-assignment3-ulis.onrender.com/docs
+GitHub repository:    https://github.com/sanzhapre-svg/csci341-assignment3
 Demo credentials:     none required
