@@ -7,4 +7,4 @@ before/after output and rollback. Part 3 – FastAPI application with CRUD for u
 reviews and sessions; transactions; both application checks (self-review, session assignment) with clear error messages;
 deployed on Render with persistent PostgreSQL (https://csci341-assignment3-ulis.onrender.com/docs).
 
-**Incomplete / not working:** the video presentation was not submitted. All other requirements are complete. Optional rules not enforced are listed in README §7.
+**Incomplete / not working:** none known. Optional rules not enforced are listed in README §7.
