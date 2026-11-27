@@ -1,0 +1,3 @@
+Video (Google Drive): <PASTE LINK>
+Application URL:      <PASTE DEPLOYED URL>  (interactive UI at <URL>/docs)
+Demo credentials:     none required
